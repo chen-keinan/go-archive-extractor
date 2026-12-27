@@ -3,10 +3,10 @@ package archive_extractor
 import (
 	"errors"
 	"fmt"
-	"github.com/blakesmith/ar"
 	"io"
 	"os"
 
+	"github.com/anchore/ar"
 	"github.com/jfrog/go-archive-extractor/utils"
 )
 
@@ -31,9 +31,9 @@ func (da DebArchiver) ExtractArchive(path string,
 		return err
 	}
 	defer debFile.Close()
-	rc := ar.NewReader(debFile)
-	if rc == nil {
-		return errors.New(fmt.Sprintf("Failed to open deb file : %s", path))
+	rc, err := ar.NewReader(debFile)
+	if err != nil {
+		return fmt.Errorf("failed to open deb file: path:%s: %w", path, err)
 	}
 
 	entriesCount := 0
@@ -44,13 +44,10 @@ func (da DebArchiver) ExtractArchive(path string,
 		entriesCount++
 		archiveEntry, err := rc.Next()
 		if err != nil {
-			if err == io.EOF {
+			if errors.Is(err, io.EOF) {
 				break
 			}
 			return err
-		}
-		if archiveEntry == nil {
-			return errors.New(fmt.Sprintf("Failed to open file : %s", path))
 		}
 		if skipFolderCheck(params) || !utils.IsFolder(archiveEntry.Name) {
 			limitingReader := provider.CreateLimitAggregatingReadCloser(rc)

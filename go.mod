@@ -3,7 +3,7 @@ module github.com/jfrog/go-archive-extractor
 go 1.25.5
 
 require (
-	github.com/blakesmith/ar v0.0.0-20190502131153-809d4375e1fb
+	github.com/anchore/ar v0.1.0
 	github.com/cavaliercoder/go-cpio v0.0.0-20180626203310-925f9528c45e
 	github.com/jfrog/go-rpm/v2 v2.0.3
 	github.com/klauspost/compress v1.18.0
